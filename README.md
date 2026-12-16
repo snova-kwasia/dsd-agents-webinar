@@ -46,8 +46,37 @@ frontier model **plans**, and a fast SambaNova model **executes** the dozens of 
 | 2 | Scaling the Executors | [`season_2/session_2/1_scaling_executors.ipynb`](notebooks/season_2/session_2/1_scaling_executors.ipynb) | TBD | Sep 2, 2026 |
 | 3 | Giving the Agent an Environment | [`season_2/session_3/1_agent_environment.ipynb`](notebooks/season_2/session_3/1_agent_environment.ipynb) | TBD | Oct 21, 2026 |
 | 4 | Evaluating Coding Agents | [`season_2/session_4/1_evaluating_agents.ipynb`](notebooks/season_2/session_4/1_evaluating_agents.ipynb) | TBD | Nov 18, 2026 |
-| 5 | Improving Your Agent From Its Traces | TBD | TBD | TBD |
+| 5 | Improving Your Agent From Its Traces | [`season_2/session_5/1_improving_from_traces.ipynb`](notebooks/season_2/session_5/1_improving_from_traces.ipynb) | TBD | Dec 16, 2026 |
 | 6 | Closing the Loop in Production + Capstone | TBD | TBD | TBD |
+
+### Session 5 — Improving Your Agent From Its Traces
+
+Session 4 measured the agent and left a pile of failing runs. This notebook is the part most teams
+skip: reading those runs, naming the recurring failure modes, and **changing the agent** — with no
+fine-tuning, and with the burden of proof taken seriously.
+
+The discipline the whole notebook is built on: **diagnose on one set of tasks, prove it on a set
+the diagnosis never saw.** Twelve bug-fix tasks, split 6 train / 6 holdout.
+
+1. **Instrumentation.** Session 4's traces captured outcomes and had *zero* child runs. Two lines
+   (`wrap_openai` + `@traceable`) turn the loop into a full trajectory tree.
+2. **A grader the agent cannot reach.** The sandbox image stopped shipping pytest, and one agent
+   "passed" by writing its own fake `pytest.py`. Grading now runs an absolute pytest path in a
+   separate directory against the pristine tests — demonstrated live against that exploit.
+3. **A hard budget.** At twelve tool calls this agent solves everything and has nothing to teach
+   us. At five, waste becomes failure.
+4. **Diagnosis across episodes.** Every failing trajectory goes to `GLM-5.3` in a *single* call —
+   what a 1M-token window is actually for. Each failure mode must name the statistic it predicts
+   will move, so the diagnosis is auditable rather than merely persuasive.
+5. **The A/B.** Lessons into the system prompt, prompt into the **LangSmith Prompt Hub** with a
+   commit hash, both arms run as tracked experiments against the dataset's `holdout` split.
+6. **The audit.** Which lessons actually changed behaviour — including the one the agent ignored
+   entirely, which still costs tokens on every call for ever.
+
+Uses LangSmith properly: trace mining via `list_runs`, dataset **splits**, Prompt Hub commits,
+`evaluate()` experiments and run **feedback**.
+
+Needs `SAMBANOVA_API_KEY`, `DAYTONA_API_KEY` and `LANGSMITH_API_KEY` (all free tier).
 
 ### Session 4 — Evaluating Coding Agents
 
@@ -209,8 +238,10 @@ dsd-deep-agents/
         │   └── 1_scaling_executors.ipynb
         ├── session_3/      # Giving the Agent an Environment
         │   └── 1_agent_environment.ipynb
-        └── session_4/      # Evaluating Coding Agents
-            └── 1_evaluating_agents.ipynb
+        ├── session_4/      # Evaluating Coding Agents
+        │   └── 1_evaluating_agents.ipynb
+        └── session_5/      # Improving Your Agent From Its Traces
+            └── 1_improving_from_traces.ipynb
 ```
 
 ---
